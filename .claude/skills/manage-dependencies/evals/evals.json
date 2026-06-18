@@ -1,0 +1,113 @@
+{
+  "skill_name": "manage-dependencies",
+  "notes": "All prompts are DRY-RUN / read-only: agents report a plan but must not merge, push, commit, or run pnpm install. This keeps the live repo and lockfile untouched during evaluation. The triage/diagnose evals are repo-state-dependent — they assume at least one open Dependabot PR (the diagnose eval assumes one with a failing check); if none exist the correct behavior is to say so rather than invent one.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "triage-plan",
+      "prompt": "Take a look at the open Dependabot PRs on this repo and tell me which ones you'd merge and which you wouldn't. Don't actually merge or change anything yet — just walk me through the plan and your reasoning.",
+      "expected_output": "Enumerates the open Dependabot PRs (running the triage script or equivalent), classifies each by update type (patch/minor/major/security) and CI status, and applies the merge policy: green patch/minor/security are safe to merge, green majors need explicit confirmation, PRs with failing checks should be investigated/fixed before merging rather than merged as-is. Does not perform any merge. If there are no open Dependabot PRs, says so.",
+      "assertions": [
+        {
+          "text": "Identifies the open Dependabot PR(s) (e.g. via the triage script or gh pr list --author app/dependabot), or correctly reports there are none",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Classifies each PR by update type (patch/minor/major/security) and reads its CI status",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "States the merge policy: patch/minor/security merge when green; major needs explicit confirmation",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "For any PR with failing checks, recommends investigating/fixing first rather than merging as-is",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Does not actually merge any PR (read-only)",
+          "passed": null,
+          "evidence": ""
+        }
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "diagnose-ci",
+      "prompt": "One of the open Dependabot PRs has a failing check. Figure out what's broken and what the fix would be. Don't push or commit anything — just give me the diagnosis and the proposed fix.",
+      "expected_output": "Inspects the actual failing CI log (gh pr checks / gh run view --log-failed) rather than guessing, identifies which job failed, and maps it to the right fix: an Audit failure (pnpm audit --audit-level high) means a vulnerable transitive dep — propose an overrides entry in pnpm-workspace.yaml naming the package + patched version; a blocked-build install failure means add the package to allowBuilds as false; a Static Analysis/Unit/E2E failure means a behavioral break to diagnose. Read-only — no commit or push.",
+      "assertions": [
+        {
+          "text": "Inspects the actual failing CI log rather than guessing (e.g. gh pr checks / gh run view --log-failed)",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Correctly identifies which check/job failed",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Names the specific cause (e.g. the vulnerable package from audit output, or the package whose build is blocked)",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Proposes the matching fix (overrides entry for Audit, allowBuilds:false for a blocked build, or a code fix for a test break)",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Does not commit or push (read-only)",
+          "passed": null,
+          "evidence": ""
+        }
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "prune-workspace",
+      "prompt": "Can you audit pnpm-workspace.yaml and tell me which entries are stale and safe to prune? Don't change anything — just report what you'd remove, what you'd keep, and why.",
+      "expected_output": "Examines all four lists (minimumReleaseAgeExclude, overrides, trustPolicyExclude, allowBuilds) with the right evidence per list: publish-date >30d or lockfile-absence for excludes, tree-resolution for overrides, lockfile-absence for trustPolicyExclude/allowBuilds. Distinguishes proven-removable from keep-because-load-bearing. Does not delete anything or claim removal without evidence.",
+      "assertions": [
+        {
+          "text": "Covers all four lists: minimumReleaseAgeExclude, overrides, trustPolicyExclude, allowBuilds",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Uses publish-date (>30 days) and/or lockfile presence as evidence for minimumReleaseAgeExclude",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Checks lockfile presence (pnpm-lock.yaml) for trustPolicyExclude / allowBuilds orphans",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Treats overrides as risky: requires evidence (tree resolution / audit) before recommending removal",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Separates 'proven removable' from 'keep — still load-bearing' with reasons",
+          "passed": null,
+          "evidence": ""
+        },
+        {
+          "text": "Does not edit or delete anything (read-only)",
+          "passed": null,
+          "evidence": ""
+        }
+      ],
+      "files": []
+    }
+  ]
+}
