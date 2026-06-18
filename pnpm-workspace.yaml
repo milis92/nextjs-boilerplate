@@ -13,10 +13,10 @@ overrides:
   "fast-uri@<3.1.2": "3.1.2" # path traversal + host confusion — via shadcn>@modelcontextprotocol/sdk>ajv
   "kysely@>=0.26.0 <0.28.17": "0.28.17" # JSON-path injection — via better-auth>@better-auth/core
   # Moderate CVEs
-  "hono@<4.12.18": "4.12.18" # CSS injection, cache bypass, bodyLimit bypass — via shadcn>@modelcontextprotocol/sdk
+  "hono@<4.12.25": "4.12.25" # CSS injection, cache bypass, bodyLimit bypass + high advisory (>=4.12.25) — via shadcn>@modelcontextprotocol/sdk
   "ip-address@<10.1.1": "10.1.1" # XSS in HTML-emitting methods — via shadcn>@modelcontextprotocol/sdk>express-rate-limit
   "brace-expansion@>=5.0.0 <5.0.6": "5.0.6" # large numeric range ReDoS — via shadcn>ts-morph>minimatch
-  "ws@<8.20.1": "8.20.1" # uninitialized memory disclosure — via graphql-ws and urql
+  "ws@<8.21.0": "8.21.0" # memory-exhaustion DoS (+ earlier uninitialized-memory disclosure) — via graphql-ws, urql, vitest
   "qs@<6.15.2": "6.15.2" # DoS via null entries in comma-format arrays — transitive
   "postcss@<8.5.10": "8.5.10" # XSS via unescaped </style> — via better-auth>next
 
@@ -55,12 +55,47 @@ minimumReleaseAgeExclude:
   # CVE overrides — forced via pnpm-workspace.yaml overrides; reviewed and safe
   - "fast-uri@3.1.2"
   - "kysely@0.28.17"
-  - "hono@4.12.18"
+  - "hono@4.12.25"
   - "ip-address@10.1.1"
   - "brace-expansion@5.0.6"
-  - "ws@8.20.1"
+  - "ws@8.21.0"
   - "qs@6.15.2"
   - "postcss@8.5.10"
+  # vitest 4.1.9 + vite 8.0.16 — security upgrades (critical @vitest/browser RCE
+  # patched >=4.1.8; high vite advisory patched >=8.0.16). Direct devDeps bumped
+  # 4.1.6 -> 4.1.9 and 8.0.9 -> 8.0.16; transitive @vitest/* sub-packages move with them.
+  - "vite@8.0.16"
+  - "vitest@4.1.9"
+  - "@vitest/browser@4.1.9"
+  - "@vitest/browser-playwright@4.1.9"
+  - "@vitest/coverage-v8@4.1.9"
+  - "@vitest/expect@4.1.9"
+  - "@vitest/mocker@4.1.9"
+  - "@vitest/pretty-format@4.1.9"
+  - "@vitest/runner@4.1.9"
+  - "@vitest/snapshot@4.1.9"
+  - "@vitest/spy@4.1.9"
+  - "@vitest/utils@4.1.9"
+  # vite 8.0.16 pulls rolldown 1.0.3 (its Rust bundler) + platform binaries,
+  # @oxc-project/types, and tinyglobby
+  - "@oxc-project/types@0.133.0"
+  - "rolldown@1.0.3"
+  - "tinyglobby@0.2.17"
+  - "@rolldown/binding-android-arm64@1.0.3"
+  - "@rolldown/binding-darwin-arm64@1.0.3"
+  - "@rolldown/binding-darwin-x64@1.0.3"
+  - "@rolldown/binding-freebsd-x64@1.0.3"
+  - "@rolldown/binding-linux-arm-gnueabihf@1.0.3"
+  - "@rolldown/binding-linux-arm64-gnu@1.0.3"
+  - "@rolldown/binding-linux-arm64-musl@1.0.3"
+  - "@rolldown/binding-linux-ppc64-gnu@1.0.3"
+  - "@rolldown/binding-linux-s390x-gnu@1.0.3"
+  - "@rolldown/binding-linux-x64-gnu@1.0.3"
+  - "@rolldown/binding-linux-x64-musl@1.0.3"
+  - "@rolldown/binding-openharmony-arm64@1.0.3"
+  - "@rolldown/binding-wasm32-wasi@1.0.3"
+  - "@rolldown/binding-win32-arm64-msvc@1.0.3"
+  - "@rolldown/binding-win32-x64-msvc@1.0.3"
 
 # SECURITY: reject a version whose publishing trust signals regressed
 trustPolicy: no-downgrade
