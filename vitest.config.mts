@@ -17,6 +17,20 @@ export default defineConfig((): ViteUserConfig => {
   }
   return {
     plugins: [react()],
+    // Pre-bundle the deep dep imports the component tests pull in. Without this,
+    // vite discovers them mid-run on a cold cache (CI) and reloads the page,
+    // failing whichever browser test is executing. Locally the cache is warm so
+    // it never reloads — hence the CI-only failures. See the vite warning:
+    // "optimized dependencies changed. reloading".
+    optimizeDeps: {
+      include: [
+        "@base-ui/react/field",
+        "@base-ui/react/form",
+        "@base-ui/react/input",
+        "@base-ui/react/separator",
+        "better-auth/react",
+      ],
+    },
     resolve: {
       // Mirror the `@/*` path alias from tsconfig.json.
       alias: { "@": new URL("./src", import.meta.url).pathname },

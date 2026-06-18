@@ -64,6 +64,12 @@ jobs:
 
       - uses: ./.github/actions/setup
 
+      # vitest runs the component tests in a real browser (chromium via the
+      # @vitest/browser-playwright provider — see vitest.config.mts), so the
+      # browser binary must be installed. The E2E job installs its own.
+      - name: Install Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Unit tests
         run: pnpm test
 

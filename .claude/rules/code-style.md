@@ -39,4 +39,4 @@ Follow these TypeScript, import, and naming rules in every source file — they 
 
 The `.type` segment (`.provider`, `.actions`) is for non-component infrastructure files only. UI component files — anything in `_components/` or `src/components/` that renders markup — never take a type suffix (see `features/components.md`): `theme-toggle.tsx`, not `theme-toggle.component.tsx`.
 
-Use named exports everywhere. Default exports are only permitted in Next.js reserved files: `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `route.ts`, `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `proxy.ts`.
+Use named exports everywhere. Default exports are only permitted in Next.js reserved files: `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `route.ts`, `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `proxy.ts` — plus `src/i18n/i18n.ts`, whose default export is mandated by next-intl's `getRequestConfig`.

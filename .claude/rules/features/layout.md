@@ -19,7 +19,7 @@ Wrap route children with structural UI or providers — keep data fetching out o
 
 - !IMPORTANT `params` is always `Promise<{ locale: string }>` — always await it before use
 - Add `suppressHydrationWarning` to `<html>` to prevent theme-switching hydration mismatches
-- Export `generateStaticParams()` to pre-generate all supported locales at build time
+- Export `generateStaticParams()` to pre-generate all supported locales at build time — unless a nonce CSP (see `src/proxy.ts`) forces every `[locale]` route to render dynamically, in which case SSG is inert; omit it and leave a comment explaining why
 
 ## Examples
 

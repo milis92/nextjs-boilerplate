@@ -56,3 +56,7 @@ next-env.d.ts
 
 # git worktrees
 /.worktrees/
+
+# test artifacts
+/.vitest-attachments/
+/vitest-test-results/

@@ -49,3 +49,4 @@ src/
 
 - Name route groups after the matching NestJS backend module in lowercase, e.g. `(auth)`, `(billing)`.
 - Name the root page component `<Feature>Page` and place it in `_components/<feature>-page.tsx`, e.g. `AuthLoginPage` in `auth-login-page.tsx`.
+- Exception: when 2+ routes in a group render the same root component (e.g. two routes as views of one shared card), place it in the group's `_components/` and import it from each `page.tsx` directly — do not create per-route `<Feature>Page` wrappers that only re-export it.

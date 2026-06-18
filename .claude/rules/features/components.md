@@ -28,7 +28,7 @@ Always start new components at route-private; escalate when a second consumer ap
 
 ## shadcn/ui
 
-- Keep shadcn/ui primitives in `src/components/ui/` — add new ones with `pnpm shadcn add <component>` (shadcn is a pinned devDependency; `pnpm dlx` is deny-listed in `.claude/settings.json`)
+- Keep shadcn/ui primitives in `src/components/ui/` — add new ones with `pnpm shadcn add <component>` (prefer the pinned shadcn devDependency over `pnpm dlx`)
 - Use `cn()` from `@/components/ui/cn`
 - Push `"use client"` as deep in the tree as possible — leaf components, not wrappers
 
@@ -41,4 +41,4 @@ Always start new components at route-private; escalate when a second consumer ap
 
 - NEVER import directly from `src/lib/graphql/generated/` or `src/lib/rest/generated/` — use `@/lib/rest/client` and urql hooks
 - NEVER call server actions inline in JSX — import them from `_actions/` and wire via a form or handler
-- NEVER generate shadcn/ui components with a style other than `radix-nova`
+- NEVER generate shadcn/ui components with a style other than `base-nova` (Base UI primitives — compose via the `render` prop, not `asChild`)
